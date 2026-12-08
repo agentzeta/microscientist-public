@@ -17,6 +17,8 @@ Core modules:
 - `research_v2/predicateengine.py`: typed, source-bound mechanical predicates.
 - `research_v2/allocation.py`: dependency-aware, multi-resource allocation for small task sets.
 - `research_v2/coverage.py`: complete accounting of correct, incorrect, abstained and failed cases.
+- `research_v2/contracts.py`: typed correspondence/support boundary with provenance hashing.
+- `schema/validity-contract.schema.json`: closed public contract for downstream consumers.
 
 Interactive public demonstration: https://agentzeta.github.io/microscientist-public/
 
