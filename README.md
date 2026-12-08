@@ -1,0 +1,23 @@
+# MicroScientist
+
+MicroScientist is a compact, auditable research workflow for source-bound findings, mechanical predicate checks, explicit abstention, complete population accounting, and budgeted task allocation.
+
+The public reference edition deliberately does **not** make scientific truth claims. `SOURCE_MATCH_ONLY` means that a quoted span corresponds to source text. `scientific_validity: not_evaluated` means exactly that.
+
+## Quick start
+
+```bash
+python -m unittest discover -s tests
+```
+
+Core modules:
+
+- `microscientist.py`: source-bound validation and small exact knapsack.
+- `research_v2/discrimination.py`: claim/source binding with fail-closed scope handling.
+- `research_v2/predicateengine.py`: typed, source-bound mechanical predicates.
+- `research_v2/allocation.py`: dependency-aware, multi-resource allocation for small task sets.
+- `research_v2/coverage.py`: complete accounting of correct, incorrect, abstained and failed cases.
+
+Interactive public demonstration: https://agentzeta.github.io/microscientist-public/
+
+MIT licensed. Synthetic examples only.
