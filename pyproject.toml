@@ -1,0 +1,11 @@
+[project]
+name = "microscientist-public"
+version = "0.2.0"
+description = "Auditable, source-bound research workflow reference"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["microscientist"]
+packages = ["research_v2"]

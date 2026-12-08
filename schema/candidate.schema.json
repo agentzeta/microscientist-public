@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "required": [
+    "category",
+    "paper_sha256",
+    "start",
+    "end",
+    "quote"
+  ],
+  "properties": {
+    "category": {
+      "enum": [
+        "omitted_reporting",
+        "missing_control",
+        "inapplicable_control",
+        "plausible_confounder",
+        "unsupported_criticism"
+      ]
+    },
+    "paper_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "start": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
+
