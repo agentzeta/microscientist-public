@@ -22,4 +22,8 @@ Core modules:
 
 Interactive public demonstration: https://agentzeta.github.io/microscientist-public/
 
+## Harness design
+
+The [Epistemic Harness Protocol](docs/epistemic-harness-protocol.md) specifies pre-registered contracts, matched controls, blind failure-mode review, clean-room reconstruction, complete attempt ledgers, and saturation-based human handoff.
+
 MIT licensed. Synthetic examples only.
