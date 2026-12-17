@@ -1,0 +1,11 @@
+test_all_missing (test_revision.Tests.test_all_missing) ... ok
+test_correct (test_revision.Tests.test_correct) ... ok
+test_missing_case (test_revision.Tests.test_missing_case) ... ok
+test_missing_denominator (test_revision.Tests.test_missing_denominator) ... ok
+test_nan (test_revision.Tests.test_nan) ... ok
+test_regression_zero (test_revision.Tests.test_regression_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
