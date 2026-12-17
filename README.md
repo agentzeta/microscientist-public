@@ -27,3 +27,6 @@ Interactive public demonstration: https://agentzeta.github.io/microscientist-pub
 The [Epistemic Harness Protocol](docs/epistemic-harness-protocol.md) specifies pre-registered contracts, matched controls, blind failure-mode review, clean-room reconstruction, complete attempt ledgers, and saturation-based human handoff.
 
 MIT licensed. Synthetic examples only.
+
+## Interoperability example
+A small, fictional [Harbor-format arithmetic task](examples/harbor/README.md) demonstrates a standard task layout, not a validated Harbor integration or benchmark result. No private tasks, unpublished protocols or data are included.
