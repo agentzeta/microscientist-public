@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faultline • Portfolio continuity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4fa;color:#191d38;font:15px/1.52 system-ui,sans-serif}header,main{max-width:1260px;padding:20px 4%;margin:auto}header,nav,.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #d5d8e8}header b{font-size:23px;letter-spacing:-1px}small,label,summary{font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:#525880}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(35px,4.2vw,65px)/1.06 Georgia;letter-spacing:-.035em}h2{font:29px/1.14 Georgia}h3{font-size:16px}button,select{font:inherit;cursor:pointer;border:1px solid #cdd0e5;background:white;color:#252750;border-radius:8px;padding:8px 13px}button:hover,button.active{background:#e6e7ff;border-color:#7771ac}button:focus-visible{outline:3px solid #7956de}section,article,aside,details{background:white;border-radius:16px;padding:24px;margin-bottom:16px;min-width:0}section{background:linear-gradient(115deg,#161a39,#32365f 75%,#454473);color:white;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:18px;padding:30px}section small{color:#bfc5ed}section p{color:#e5e5fc}section h1{margin:14px 0}svg{display:block;width:100%}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}.num{font:34px Georgia;display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.stats div{border-left:2px solid #bdbdea;padding:6px 12px}.bar{display:grid;grid-template-columns:76px 1fr 80px;align-items:center;gap:6px;text-align:left;width:100%;margin:3px 0;border:1px solid transparent;padding:8px}.bar i{background:#776aca;height:12px;border-radius:4px}.bar strong{text-align:right;font-size:13px}.quiet{color:#626782;font-size:14px}select{width:100%;font-size:14px;margin:6px 0 14px}.path{padding:12px 0;border-top:1px solid #dde0ee;overflow-wrap:anywhere}.path p{font-size:14px;margin:4px 0}.path b{color:#534593}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}.tag{background:#e3e3fa;color:#39356d;border-radius:20px;padding:5px 12px}.picked{background:#edebff;color:#322e69;padding:14px;border-radius:9px;margin:12px 0}footer{color:#535a7c;font-size:13px} @media(max-width:760px){section,.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.num{font-size:26px}article,section,aside{padding:16px}.grid{gap:0}.bar{grid-template-columns:72px 1fr 74px}header small{font-size:10px}h1{font-size:38px}}
+</style>
+<header><b>◒ &nbsp; Faultline</b><small>SUPPLY CONTINUITY &nbsp; / &nbsp; SYNTHETIC PORTFOLIO</small><small class="tag" id="mode"></small></header>
+<main><section><div><small id="context"></small><h1 id="headline"></h1><p id="story"></p><small>Choose an outage below to trace the dependency.</small></div><div id="network"></div></section>
+<div class="stats" id="stats"></div>
+<div class="grid"><article><small>01 &nbsp; STRESS TEST</small><h2>Close one terminal</h2><p class="quiet">Order value losing both routes. Select a row.</p><div id="bars"></div><div class="picked" id="mitigate"></div><button id="trial">Add one independent route</button></article>
+<aside><small>02 &nbsp; EVIDENCE</small><h2>Follow the paperwork</h2><nav id="filters"></nav><label for="orders">ORDER AND GROSS VALUE</label><select id="orders"></select><div id="trace"></div></aside></div>
+<article><small>03 &nbsp; MODEL AUDIT</small><h2>Would a database do it?</h2><div id="compare"></div><p class="quiet">The first control finds orders and all notices mentioning their vendors. It misses onward dispatches. The second uses a parser that knows the exact grammar. Savant receives the raw shuffled book, with neither the parser nor the answer key. A high score here does not establish an advantage over iterative retrieval.</p><details><summary>Run metadata and exceptions</summary><pre id="meta"></pre></details></article>
+<footer>Illustration only. USD order value is neither profit nor forecast loss. Unresolved orders are excluded from terminal totals. The scenario assumes unlimited independent replacement capacity. No external requests are made by this report.</footer></main>
+<script>
+const data=/*PAYLOAD*/null;
+const $=id=>document.getElementById(id),{meta:m,score:s,docs,hubs}=data,rows=s.details;
+const usd=n=>'$'+n.toLocaleString('en-US'),short=n=>n>=1000000?'$'+(n/1e6).toFixed(2)+'m':usd(n);
+const put=(el,t,cl='')=>{const v=document.createElement('div');v.textContent=t;v.className=cl;el.append(v);return v}
+const rank=[...hubs].sort((a,b)=>(s.risk[b]||0)-(s.risk[a]||0))
+let hub=rank[0],filter='Affected',trial=false
+$('mode').textContent=m.live?'SAVANT 1.4 · API RUN':'REFERENCE ONLY · NO MODEL RUN'
+$('context').textContent=m.documents.toLocaleString()+' RECORDS   /   '+m.orders+' ORDERS'
+function draw(){
+ const list=rows.filter(x=>x.state===hub).sort((a,b)=>b.amount-a.amount),top=list[0],risk=s.risk[hub]||0,total=risk-(trial&&top?top.amount:0)
+ $('headline').textContent=total?short(total)+' depends on '+hub+'.':'No verified dual exposure at '+hub+'.'
+ $('story').textContent=(list.length-Number(trial))+' orders lose both routes if this terminal closes. '+(trial?'One alternate has been simulated.':'Each order lists two suppliers.')
+ $('network').innerHTML='<svg viewBox="0 0 430 214" role="img" aria-label="Two suppliers per exposed order converge on the selected terminal. Up to eight orders shown.">'+list.slice(0,8).map((r,i)=>{
+ let y=30+i*22;return '<text fill="#e7e8ff" font-size="10" font-family="monospace" x="2" y="'+(y+3)+'">'+r.id+'</text>'+[-5,5].map(z=>'<path d="M54 '+y+' Q90 '+y+' 136 '+(y+z)+' C220 '+(y+z)+' 216 107 315 107" fill="none" stroke="'+(z>0?'#9ca9ff':'#e7b3ef')+'" stroke-opacity=".8"/><circle cx="136" cy="'+(y+z)+'" r="2.8" fill="#eceaff"/>').join('')
+ }).join('')+'<circle cx="315" cy="107" r="17" fill="#b4bffd" opacity=".25"/><circle cx="315" cy="107" r="6" fill="white"/><text x="341" y="112" font-size="16" fill="white">'+hub+'</text><text x="2" y="209" font-size="10" fill="#c7cbe7">ORDER ID     /     VENDOR PAIRS     /     ORIGINAL ROUTES · FIRST 8</text></svg>'
+ $('bars').replaceChildren()
+ for(const h of rank){const v=s.risk[h]||0,b=document.createElement('button');b.className='bar'+(h===hub?' active':'');b.innerHTML='<span>'+h+'</span><i style="width:'+100*v/(s.risk[rank[0]]||1)+'%"></i><strong>'+short(v)+'</strong>';b.onclick=()=>{hub=h;trial=false;filter='Affected';draw()};$('bars').append(b)}
+ $('trial').disabled=!top;$('trial').textContent=trial?'Reset scenario':'Add one independent route'
+ $('mitigate').textContent=top?(trial?'Scenario • '+top.id+' rerouted. Remaining '+usd(total)+'. Bars retain original exposure.':'First candidate • '+top.id+' accounts for '+usd(top.amount)+' of '+usd(risk)+'.'):'No verified candidates.'
+ $('filters').replaceChildren()
+ for(const f of ['Affected','Diverse','Unresolved','All']){const b=document.createElement('button');b.textContent=f;b.className=f===filter?'active':'';b.onclick=()=>{filter=f;draw()};$('filters').append(b)}
+ const view=filter==='Affected'?list:rows.filter(r=>filter==='All'||(filter==='Diverse'?r.state==='diverse':['unknown','unverified'].includes(r.state)))
+ $('orders').replaceChildren(...view.map(r=>new Option(r.id+' · '+r.product+' · '+usd(r.amount),r.id)))
+ trace()
+}
+function trace(){
+ const el=$('trace');el.replaceChildren();const r=rows.find(r=>r.id===$('orders').value)
+ if(!r){put(el,'No cases here. Select another filter.');return}
+ put(el,r.state.toUpperCase()+' · '+(r.ok?'Exact reference match':'Excluded from totals. Showing reference evidence.'),'picked')
+ if(!r.ok)put(el,'Returned row: '+JSON.stringify(r.submitted??'missing or duplicate'),'quiet')
+ r.paths.forEach(([n,d,h],i)=>{
+ const p=put(el,'','path');const b=document.createElement('b');b.textContent=(i?'BACKUP':'PRIMARY')+'   /   '+r.vendors[i]+'  →  '+(h||'UNKNOWN');p.append(b)
+ put(p,n+' · '+docs[n]);put(p,d?d+' · '+docs[d]:'Missing dispatch. Do not use an older notice.')
+ const detail=document.createElement('details');detail.innerHTML='<summary>Earlier notices and drafts</summary>'
+ for(const [k,v] of Object.entries(docs))if(k!==n&&v.includes(r.vendors[i]))put(detail,k+' · '+v,'quiet')
+ p.append(detail)
+ })
+}
+$('orders').onchange=trace;$('trial').onclick=()=>{trial=!trial;draw()}
+for(const [a,b] of [[m.live?'Exact Savant rows':'Exact control rows',s.exact+'/'+m.orders],['Dual exposure',s.affected+' orders'],['Unresolved value',short(s.unresolved)],['Prompt bytes',m.bytes.toLocaleString()]]){let el=put($('stats'),'');put(el,b,'num');put(el,a,'quiet')}
+for(const [a,b] of [['Vendor lookup',m.lexical],['Structured join',m.join],['Savant · full archive',m.live?s.exact:null]])put($('compare'),a+'   —   '+(b===null?'awaiting live run':b+' / '+m.orders+' exact orders'),'path')
+$('meta').textContent=JSON.stringify({...m,invalidOrDuplicate:s.invalid,modelExclusions:rows.filter(r=>!r.ok).map(r=>r.id),referenceExposure:data.reference},null,2)
+draw()
+</script></html>
