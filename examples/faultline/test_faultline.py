@@ -23,7 +23,7 @@ class Checks(unittest.TestCase):
     self.rows[0][1][0]=next(k for k,r in self.d.items() if r.startswith('DRAFT') and v in r)
     self.assertEqual(f.grade(self.rows,self.b,self.g)['exact'],63)
  def test_stream(self):
-    self.assertEqual(f.read_stream(io.BytesIO(b'data: {"choices":[{"delta":{"content":"[]"}}]}\n\ndata: [DONE]\n'))[0],'[]')
+    self.assertEqual(f.read_stream(io.BytesIO(b'data: {"choices":[{"delta":{"content":"[]"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n'))[0],'[]')
     with self.assertRaises(ValueError):f.read_stream(io.BytesIO(b'data: {"choices":[{"delta":{"content":"[]"},"finish_reason":"length"}]}\n'))
  def test_format(self):
     self.assertEqual(f.parse_answer(chr(96)*3+'json\n[]\n'+chr(96)*3),[])

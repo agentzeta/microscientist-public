@@ -101,7 +101,7 @@ def read_stream(stream):
             delta=choice.get('delta') or {}
             chunks.append(delta.get('content') or '')
             finish=choice.get('finish_reason') or finish
-    if finish in ('length','content_filter') or not(done or finish=='stop') or not any(chunks):
+    if finish!='stop' or not done or not any(chunks):
         raise ValueError('Incomplete stream. No score issued.')
     return ''.join(chunks),usage
 
@@ -116,7 +116,7 @@ def savant(q):
     with urllib.request.build_opener(NoRedirect()).open(req,timeout=900) as r:
         if 'application/json' in r.headers.get('Content-Type',''):
             obj=json.load(r);c=obj['choices'][0]
-            if c.get('finish_reason')=='length':raise ValueError('Output truncated')
+            if c.get('finish_reason')!='stop':raise ValueError('Output truncated')
             return c['message']['content'],obj.get('usage') or {}
         return read_stream(r)
 

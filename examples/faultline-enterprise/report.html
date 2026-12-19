@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faultline • Continuity desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5fb;color:#1d203b;font:15px/1.52 system-ui}main{max-width:1240px;margin:auto;padding:22px 4%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #c8c9da;padding-bottom:16px}header b{font:26px Georgia;letter-spacing:-1px}small,summary{font:600 11px/1.55 system-ui;letter-spacing:1.3px;text-transform:uppercase}header small{background:#e5e1f9;padding:6px 13px;border-radius:16px;color:#463a83}
+h1,h2,h3,p{margin:0}h1{font:clamp(32px,4.6vw,63px)/1.1 Georgia;letter-spacing:-1.6px;margin:20px 0 10px}p{color:#595e79}h2{font:27px Georgia;margin:10px 0}article,section{border-radius:18px;padding:22px;background:white;border:1px solid #dfdfee;min-width:0}section{background:linear-gradient(110deg,#181a39,#332d63);color:white;position:relative;overflow:hidden}section p{color:#c7c6ee}.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:16px;margin:20px 0}.amount{font:clamp(35px,4vw,58px) Georgia;display:block;margin:10px 0;color:#f6f4ff}
+button,select{cursor:pointer;font:inherit;border:1px solid #d1d0eb;padding:8px 12px;border-radius:10px;background:#f3f2ff;color:#2d275c}button:hover,button.on{background:#484080;color:white}section button{margin-top:15px;color:#252046;background:#c8bfff}button:disabled{opacity:.6;cursor:default}
+.bar{height:7px;border-radius:6px;background:#edeef6;margin:5px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6253b7,#899be0);border-radius:6px}#list{max-height:485px;overflow:auto;margin-top:12px}#list button{display:block;text-align:left;margin:5px 0;width:100%}.trace{padding:10px 0;border-bottom:1px solid #deddec}.trace b{color:#483e90}details{margin-top:10px;overflow-wrap:anywhere}summary{cursor:pointer;color:#5d538e}code{font-size:12px;overflow-wrap:anywhere}mark{background:#eee9ff;color:#29244a}footer{padding:14px 0 35px;font-size:13px}#metric{margin-top:10px}#scope{margin-top:10px}#peers{margin:16px 0} @media(max-width:760px){.grid{grid-template-columns:1fr}#list{max-height:240px}article,section{padding:16px}}
+</style>
+<main>
+<header><b>◩ &nbsp; Faultline</b><small id="badge"></small></header>
+<h1>Two suppliers. One fragile route?</h1>
+<p id="scope"></p>
+<div class="grid"><section><nav><small>Terminal shutdown · USD</small><select id="hub" aria-label="Terminal"></select></nav>
+<strong class="amount" id="exposure"></strong><p id="explain"></p><button id="switch"></button><p id="metric"></p></section>
+<article><small>Exact evidence chains · orders</small><div id="bars"></div><p>BM25 retrieves up to eight chunks per order. Each control uses the same parser. Full parser knows every template.</p></article></div>
+<article><nav><h2>Follow the evidence</h2><select id="filter" aria-label="Order filter"><option>Selected terminal</option><option>Unresolved</option><option>All orders</option></select></nav>
+<div class="grid"><div id="list"></div><div id="proof"></div></div></article>
+<article id="peers"></article><footer>Fictional portfolio • Exposure measures gross orders, not expected loss. An assumed new route has unlimited capacity. Quotation checks establish source correspondence only.<details><summary>Run metadata</summary><code id="meta"></code></details></footer>
+</main>
+<script>
+const D=/*DATA*/null,S=D.score,$=id=>document.getElementById(id),usd=x=>'$'+x.toLocaleString('en-US'),T=S.details,book=T.reduce((s,x)=>s+x.amount,0),label={api:'Savant 1.4 · API',control:'Offline control · No model run',import:'Imported JSON · Origin unverified'}[D.mode]
+$('badge').textContent=label
+$('scope').textContent=D.documents.toLocaleString('en-US')+' documents   /   '+D.orders+' orders   /   '+usd(book)+' book   /   '+S.quotes_matched+' of '+S.quotes_checked+' checked quotes matched   /   '+usd(S.unresolved_usd)+' unresolved'
+$('meta').textContent=JSON.stringify({...D,score:undefined},null,2)
+function add(parent,tag,txt,cls){let o=document.createElement(tag);o.textContent=txt;if(cls)o.className=cls;parent.append(o);return o}
+for(let [name,v] of [...(D.mode==='control'?[]:[[label,S.exact]]),...Object.entries(D.controls)]){
+ let row=add($('bars'),'div','','line');add(row,'span',name);add(row,'b',v+' / '+D.orders);add(add($('bars'),'div','','bar'),'i','').style.width=(100*v/D.orders)+'%'
+}
+for(let h of new Set([...Object.keys(S.risk),...D.hubs]))$('hub').add(new Option(h,h))
+let alt=false
+function inspect(x){
+ let p=$('proof');p.replaceChildren();add(p,'small',x.id+' · '+usd(x.amount));add(p,'h2',x.pair.join(' + '))
+ if(!x.ok){add(p,'p','Withheld from totals — '+x.reason+'. No answer key substituted.');return}
+ x.trails.forEach((trail,i)=>{
+ let b=add(p,'div','','trace');add(b,'b',x.pair[i]+' → '+(x.terminals[i]||'no confirmed dispatch'))
+ for(let c of trail){let q=add(b,'div','');add(q,'mark',c.quote);let z=add(q,'details','');add(z,'summary',c.id+' · inspect source digest');add(z,'code','UTF-8 bytes ['+c.offset+', '+c.end+') · SHA-256 '+c.sha256)}
+ if(!x.drafts[i]){add(b,'p','Intervention • the newest amendment is now signed.');return}
+ let z=add(b,'details','');add(z,'summary','Why the newer notice loses');add(z,'p',x.drafts[i]+' — unsigned. The signed instruction still governs.')
+ })
+}
+function update(){
+ let h=$('hub').value,hit=T.filter(x=>x.state===h).sort((a,b)=>b.amount-a.amount),remove=alt&&hit.length?hit[0].amount:0,amount=(S.risk[h]||0)-remove
+ $('exposure').textContent=usd(amount)
+ $('explain').textContent=(hit.length-(remove?1:0))+' orders lose both routes at '+h+' · '+(100*amount/book).toFixed(1)+'% of book. Unverified orders excluded.'
+ $('switch').disabled=!hit.length;$('switch').textContent=remove?'Restore original routes':'Simulate one independent route'
+ $('metric').textContent=hit.length?(remove?'Removed ':'Largest affected order ')+hit[0].id+' • '+usd(hit[0].amount):'No confirmed joint exposure at this terminal.'
+ let rows=[hit,T.filter(x=>!x.ok||x.state==='missing'),T][$('filter').selectedIndex]
+ $('list').replaceChildren();$('proof').replaceChildren()
+ if(!rows.length)add($('list'),'p','No matching orders. Select All orders.')
+ rows.forEach((x,i)=>{let b=add($('list'),'button',x.id+'  ·  '+usd(x.amount)+'  ·  '+(remove&&x===hit[0]?'rerouted':x.state));b.onclick=()=>{document.querySelectorAll('#list button').forEach(z=>z.className='');b.className='on';inspect(x)};if(!i)b.click()})
+}
+$('filter').onchange=update;$('hub').onchange=()=>{alt=false;$('filter').selectedIndex=0;update()};$('switch').onclick=()=>{alt=!alt;$('filter').selectedIndex=0;update()}
+if(!Object.keys(S.risk).length)$('filter').selectedIndex=2
+update()
+if(D.contrast){
+let c=D.contrast
+let box=document.createElement('article');$('scope').after(box)
+add(box,'small','One notice changed · '+c.notice+' · Draft → Signed')
+add(box,'h2',c.order+'  /  '+(c.both_target_exact?c.before.join(' + ')+' → '+c.after.join(' + '):'Change unverified'))
+add(box,'p',c.stable_exact+' of '+(D.orders-1)+' unrelated orders exact in both runs · '+c.regressions.length+' previously correct orders lost.')
+}
+add($('peers'),'small','Reviewer overlap')
+add($('peers'),'p',D.overlap?D.overlap.both_exact.length+' both exact · '+D.overlap.one_exact.length+' one exact · '+D.overlap.shared_failures.length+' shared misses. Review '+(D.overlap.shared_failures.join(', ')||'no shared misses')+'.':'Single report. Supply a second attempt with --peer to identify shared errors. Agreement alone cannot establish independence.')
+</script></html>
