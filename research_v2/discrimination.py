@@ -18,7 +18,7 @@ def parse(raw, passages):
         i=obj['id']; valid=1<=i<=len(passages) if obj['decision']=='support' else i==0
         if not valid: raise ValueError("pointer")
         return obj
-    except (ValueError,TypeError):
+    except (ValueError,TypeError,RecursionError):
         return None
 
 def bind(raw, claim, packet, expected_digest):
@@ -33,6 +33,6 @@ def bind(raw, claim, packet, expected_digest):
     return out
 
 def interval_excludes(lo,hi,target=0):
-    if any(type(x) not in (int,float) or not isfinite(x) for x in (lo,hi,target)) or lo>hi: raise ValueError("invalid interval")
+    if any(type(x) not in (int,float) or (type(x) is float and not isfinite(x)) for x in (lo,hi,target)) or lo>hi: raise ValueError("invalid interval")
     return not lo<=target<=hi
 

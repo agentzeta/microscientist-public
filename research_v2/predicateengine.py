@@ -23,7 +23,7 @@ def parse_json(text):
         return dict(items)
     def nonfinite(_): raise PredicateError("nonfinite JSON value")
     try: return json.loads(text,object_pairs_hook=unique,parse_constant=nonfinite)
-    except (ValueError,TypeError) as e: raise PredicateError("invalid JSON") from e
+    except (ValueError,TypeError,RecursionError) as e: raise PredicateError("invalid JSON") from e
 def fields(node,names,why):
     expect(isinstance(node,dict) and set(node)==set(names.split()),why)
 def typed(node):
@@ -62,7 +62,9 @@ def apply(op,args):
         if op=="sum_consistent": return v[0]==sum(v[1:])
         a,b=v;return {"lt":a<b,"le":a<=b,"gt":a>b,"ge":a>=b}[op]
     if op=="equal":
-        expect(len(v)==2 and kinds[0]==kinds[1],"equality types");return v[0]==v[1]
+        expect(len(v)==2 and kinds[0]==kinds[1],"equality types")
+        if kinds[0]=="quantity": expect(v[0][0]==v[1][0],"unit dimensions")
+        return v[0]==v[1]
     if op=="unit_compatible":
         expect(kinds==["quantity","quantity"],"quantity types");return v[0][0]==v[1][0]
     if op in ("member","covariate_present"):

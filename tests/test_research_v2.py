@@ -27,6 +27,11 @@ class ResearchTests(unittest.TestCase):
     def test_coverage(self):
         self.assertEqual(summarize(['a'],[{'id':'a','status':'failed'}])['failed'],1)
         with self.assertRaises(ValueError): summarize(['a'],[])
+    def test_deep_nesting_is_rejected(self):
+        self.assertIsNone(parse('['*200000,['x']))
+    def test_interval_large_integer(self):
+        self.assertFalse(interval_excludes(0,10**400))
+        with self.assertRaises(ValueError): interval_excludes(0,float('inf'))
 
 
 
