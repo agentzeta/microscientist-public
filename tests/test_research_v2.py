@@ -28,3 +28,27 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(summarize(['a'],[{'id':'a','status':'failed'}])['failed'],1)
         with self.assertRaises(ValueError): summarize(['a'],[])
 
+
+
+class ValidityContractRegressionTests(unittest.TestCase):
+    def _contract(self, correspondence="matched", span="source passage", scope=True):
+        from research_v2.contracts import ValidityContract
+        return ValidityContract("claim-1", span, correspondence, "supports", scope,
+                                ("scientific_support",), (), "a" * 64)
+
+    def test_support_promotion_requires_matched_correspondence(self):
+        for status in ("not_matched", "not_checked"):
+            with self.subTest(status=status):
+                self.assertFalse(self._contract(correspondence=status).permits_support_promotion())
+        self.assertTrue(self._contract().permits_support_promotion())
+        self.assertFalse(self._contract(scope=False).permits_support_promotion())
+
+    def test_matched_correspondence_requires_nonblank_source_span(self):
+        for span in (None, "", "  ", "\t\n", 17):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                self._contract(span=span)
+
+    def test_correspondence_only_never_promotes_support(self):
+        from research_v2.contracts import ValidityContract
+        self.assertFalse(ValidityContract.correspondence_only(
+            "claim-1", "source passage", b"source passage").permits_support_promotion())

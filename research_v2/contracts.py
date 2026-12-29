@@ -23,7 +23,7 @@ class ValidityContract:
     def __post_init__(self) -> None:
         if not self.claim_id.strip():
             raise ValueError("claim_id is required")
-        if self.correspondence_status == "matched" and self.source_span is None:
+        if self.correspondence_status == "matched" and (not isinstance(self.source_span, str) or not self.source_span.strip()):
             raise ValueError("matched correspondence requires source_span")
         if self.support_status != "not_evaluated" and "scientific_support" not in self.checks_performed:
             raise ValueError("support verdict requires scientific_support check")
@@ -37,4 +37,7 @@ class ValidityContract:
                    sha256(source_bytes).hexdigest())
 
     def permits_support_promotion(self) -> bool:
-        return self.scope_complete and self.support_status == "supports" and "scientific_support" in self.checks_performed
+        return (self.correspondence_status == "matched"
+                and self.scope_complete
+                and self.support_status == "supports"
+                and "scientific_support" in self.checks_performed)
