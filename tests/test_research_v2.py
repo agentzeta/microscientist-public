@@ -39,7 +39,7 @@ class ValidityContractRegressionTests(unittest.TestCase):
     def _contract(self, correspondence="matched", span="source passage", scope=True):
         from research_v2.contracts import ValidityContract
         return ValidityContract("claim-1", span, correspondence, "supports", scope,
-                                ("scientific_support",), (), "a" * 64)
+                                ("byte_correspondence", "scientific_support"), (), "a" * 64)
 
     def test_support_promotion_requires_matched_correspondence(self):
         for status in ("not_matched", "not_checked"):

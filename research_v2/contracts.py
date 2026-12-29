@@ -61,4 +61,4 @@ class ValidityContract:
         return (self.correspondence_status == "matched"
                 and self.scope_complete
                 and self.support_status == "supports"
-                and "scientific_support" in self.checks_performed)
+                and {"byte_correspondence", "scientific_support"} <= set(self.checks_performed))

@@ -28,6 +28,9 @@ class ContractTests(unittest.TestCase):
             contract = self.make(source_span=None, correspondence_status=status)
             self.assertFalse(contract.permits_support_promotion())
 
+    def test_promotion_requires_byte_correspondence_check(self):
+        self.assertFalse(self.make(checks_performed=("scientific_support",)).permits_support_promotion())
+
     def test_matched_requires_nonblank_span(self):
         for span in (None, "", " \n\t"):
             with self.assertRaises(ValueError):

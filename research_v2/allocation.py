@@ -7,7 +7,7 @@ def allocate(tasks,budgets):
     for t in tasks:
         if not isinstance(t,dict) or set(t)!={'id','requires','cost','value_lower'}: raise ValueError("task")
         i=t['id']
-        if not isinstance(i,str) or not i or i in by: raise ValueError("id")
+        if not isinstance(i,str) or not i.strip() or i in by: raise ValueError("id")
         if not isinstance(t['requires'],list) or any(not isinstance(x,str) for x in t['requires']): raise ValueError("dependencies")
         if not isinstance(t['cost'],dict) or set(t['cost'])!=set(budgets) or any(type(v) is not int or v<0 for v in t['cost'].values()): raise ValueError("cost")
         if type(t['value_lower']) is not int or not 0<=t['value_lower']<=1000000: raise ValueError("value")

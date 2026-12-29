@@ -82,7 +82,7 @@ def check(request,packet,*,expected_packet_sha256):
     expect(request["schema"]==packet["schema"]==VERSION and claim["scope"]==packet["scope"],"scope/version")
     expect(checksum(claim)==request["claim_sha256"] and checksum(packet)==request["packet_sha256"]==expected_packet_sha256,"digest mismatch")
     op=request["operator"];expect(isinstance(op,str) and op in OPS,"operator")
-    key=request["evidence_id"];expect(isinstance(key,str) and bool(key),"evidence ID")
+    key=request["evidence_id"];expect(isinstance(key,str) and bool(key.strip()),"evidence ID")
     expect(type(packet["complete"]) is bool,"scope flag")
     if not packet["complete"] or claim["kind"]!="mechanical":
         return {"mechanical":"abstain","reason":"incomplete_scope" if not packet["complete"] else "scientific_claim_requires_review","scientific_validity":"not_evaluated"}

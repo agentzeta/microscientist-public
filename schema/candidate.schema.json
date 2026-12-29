@@ -1,5 +1,7 @@
 {
+  "$comment": "JSON Schema cannot express that end is greater than start. The calling code must check it.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "category",
     "paper_sha256",
@@ -31,7 +33,7 @@
     },
     "quote": {
       "type": "string",
-      "minLength": 1
+      "pattern": "\\S"
     }
   }
 }
